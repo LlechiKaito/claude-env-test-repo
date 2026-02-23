@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.dynamodb/
+*.js.map
+*.d.ts
+!vite.config.ts
+.env
+coverage/
+test-results/
+playwright-report/
