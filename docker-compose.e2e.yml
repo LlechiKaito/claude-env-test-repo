@@ -1,0 +1,38 @@
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: todo-dynamodb-e2e
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: todo-backend-e2e
+    environment:
+      - DYNAMO_ENDPOINT=http://dynamodb-local:8000
+      - DYNAMO_REGION=ap-northeast-1
+      - DYNAMO_TABLE_NAME=Todos
+      - PORT=3001
+    depends_on:
+      - dynamodb-local
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: todo-frontend-e2e
+    environment:
+      - VITE_API_URL=http://backend:3001
+    depends_on:
+      - backend
+
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile.e2e
+    container_name: todo-e2e
+    environment:
+      - E2E_BASE_URL=http://frontend:5173
+    depends_on:
+      - frontend
