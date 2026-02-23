@@ -1,6 +1,7 @@
 import { Result, success, err } from "@domain/commons/result";
 import { TODO_ERRORS } from "@domain/errors/todo.errors";
-import { MAX_TITLE_LENGTH } from "@constants/validation";
+
+const MAX_TITLE_LENGTH = 100;
 
 export class TodoTitle {
   private constructor(private readonly value: string) {}
