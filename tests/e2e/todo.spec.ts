@@ -1,18 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-const API_BASE = (process.env.E2E_BASE_URL || "http://todo-frontend:5173") + "/api/todos";
-
-const clearTodos = async () => {
-  const res = await fetch(API_BASE);
-  const todos = await res.json();
-  for (const todo of todos) {
-    await fetch(`${API_BASE}/${todo.id}`, { method: "DELETE" });
-  }
-};
-
 test.describe("Todo App E2E", () => {
-  test.beforeEach(async ({ page }) => {
-    await clearTodos();
+  test.beforeEach(async ({ page, request }) => {
+    const res = await request.get("/api/todos");
+    const todos = await res.json();
+    for (const todo of todos) {
+      await request.delete(`/api/todos/${todo.id}`);
+    }
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Todo App");
   });
