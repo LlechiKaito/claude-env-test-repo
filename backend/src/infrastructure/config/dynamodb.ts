@@ -1,9 +1,11 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
+import { env } from "@config/env";
+
 const client = new DynamoDBClient({
-  endpoint: process.env.DYNAMO_ENDPOINT || "http://localhost:8000",
-  region: process.env.DYNAMO_REGION || "ap-northeast-1",
+  endpoint: env.DYNAMO_ENDPOINT,
+  region: env.DYNAMO_REGION,
   credentials: {
     accessKeyId: "dummy",
     secretAccessKey: "dummy",
@@ -11,4 +13,5 @@ const client = new DynamoDBClient({
 });
 
 export const dynamoClient = DynamoDBDocumentClient.from(client);
-export const TABLE_NAME = process.env.DYNAMO_TABLE_NAME || "Todos";
+export const dynamoRawClient = client;
+export const TABLE_NAME = env.DYNAMO_TABLE_NAME;

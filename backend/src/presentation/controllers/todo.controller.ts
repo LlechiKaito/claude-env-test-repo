@@ -1,9 +1,12 @@
 import { Request, Response } from "express";
-import { CreateTodoUseCase } from "../../application/use-cases/create-todo.use-case";
-import { ListTodosUseCase } from "../../application/use-cases/list-todos.use-case";
-import { ToggleTodoUseCase } from "../../application/use-cases/toggle-todo.use-case";
-import { DeleteTodoUseCase } from "../../application/use-cases/delete-todo.use-case";
-import { CreateTodoRequestDto } from "../../application/dtos/todo.dto";
+
+import { CreateTodoUseCase } from "@application/use-cases/create-todo.use-case";
+import { ListTodosUseCase } from "@application/use-cases/list-todos.use-case";
+import { ToggleTodoUseCase } from "@application/use-cases/toggle-todo.use-case";
+import { DeleteTodoUseCase } from "@application/use-cases/delete-todo.use-case";
+import { CreateTodoRequestDto } from "@application/dtos/todo.dto";
+import { TODO_ERRORS } from "@domain/errors/todo.errors";
+import { HTTP_STATUS } from "@constants/http";
 
 export class TodoController {
   constructor(
@@ -17,52 +20,52 @@ export class TodoController {
     const dto = req.body as CreateTodoRequestDto;
 
     if (!dto.title || typeof dto.title !== "string") {
-      res.status(400).json({ error: "title is required" });
+      res.status(HTTP_STATUS.BAD_REQUEST).json({ error: TODO_ERRORS.TITLE_REQUIRED });
       return;
     }
 
     const result = await this.createTodoUseCase.execute(dto.title);
 
-    if (!result.ok) {
-      res.status(400).json({ error: result.error });
+    if (!result.success) {
+      res.status(HTTP_STATUS.BAD_REQUEST).json({ error: result.error });
       return;
     }
 
-    res.status(201).json(result.value);
+    res.status(HTTP_STATUS.CREATED).json(result.data);
   };
 
   list = async (_req: Request, res: Response): Promise<void> => {
     const result = await this.listTodosUseCase.execute();
 
-    if (!result.ok) {
-      res.status(500).json({ error: result.error });
+    if (!result.success) {
+      res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: result.error });
       return;
     }
 
-    res.json(result.value);
+    res.json(result.data);
   };
 
-  toggle = async (req: Request, res: Response): Promise<void> => {
+  toggle = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     const { id } = req.params;
     const result = await this.toggleTodoUseCase.execute(id);
 
-    if (!result.ok) {
-      res.status(404).json({ error: result.error });
+    if (!result.success) {
+      res.status(HTTP_STATUS.NOT_FOUND).json({ error: result.error });
       return;
     }
 
-    res.json(result.value);
+    res.json(result.data);
   };
 
-  delete = async (req: Request, res: Response): Promise<void> => {
+  delete = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     const { id } = req.params;
     const result = await this.deleteTodoUseCase.execute(id);
 
-    if (!result.ok) {
-      res.status(404).json({ error: result.error });
+    if (!result.success) {
+      res.status(HTTP_STATUS.NOT_FOUND).json({ error: result.error });
       return;
     }
 
-    res.status(204).send();
+    res.status(HTTP_STATUS.NO_CONTENT).send();
   };
 }

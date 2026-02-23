@@ -1,26 +1,20 @@
 import {
   CreateTableCommand,
   DescribeTableCommand,
-  DynamoDBClient,
 } from "@aws-sdk/client-dynamodb";
-import { TABLE_NAME } from "./dynamodb";
 
-const rawClient = new DynamoDBClient({
-  endpoint: process.env.DYNAMO_ENDPOINT || "http://localhost:8000",
-  region: process.env.DYNAMO_REGION || "ap-northeast-1",
-  credentials: {
-    accessKeyId: "dummy",
-    secretAccessKey: "dummy",
-  },
-});
+import { dynamoRawClient, TABLE_NAME } from "./dynamodb";
+
+const HEALTH_CHECK_MAX_RETRIES = 10;
+const HEALTH_CHECK_INTERVAL_MS = 1000;
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-const waitForDynamo = async (maxRetries: number): Promise<void> => {
-  for (let i = 0; i < maxRetries; i++) {
+const waitForDynamo = async (): Promise<void> => {
+  for (let i = 0; i < HEALTH_CHECK_MAX_RETRIES; i++) {
     try {
-      await rawClient.send(
+      await dynamoRawClient.send(
         new DescribeTableCommand({ TableName: "__health__" }),
       );
       return;
@@ -29,20 +23,20 @@ const waitForDynamo = async (maxRetries: number): Promise<void> => {
       if (error.name === "ResourceNotFoundException") {
         return;
       }
-      await sleep(1000);
+      await sleep(HEALTH_CHECK_INTERVAL_MS);
     }
   }
 };
 
 export const ensureTableExists = async (): Promise<void> => {
-  await waitForDynamo(10);
+  await waitForDynamo();
 
   try {
-    await rawClient.send(
+    await dynamoRawClient.send(
       new DescribeTableCommand({ TableName: TABLE_NAME }),
     );
   } catch {
-    await rawClient.send(
+    await dynamoRawClient.send(
       new CreateTableCommand({
         TableName: TABLE_NAME,
         KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],

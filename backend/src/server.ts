@@ -1,15 +1,14 @@
 import { createApp } from "./app";
-import { ensureTableExists } from "./infrastructure/config/setup-table";
-
-const PORT = process.env.PORT || 3001;
+import { ensureTableExists } from "@infrastructure/config/setup-table";
+import { env } from "@config/env";
 
 const start = async (): Promise<void> => {
   await ensureTableExists();
 
   const app = createApp();
 
-  app.listen(PORT, () => {
-    process.stdout.write(`Backend running on port ${PORT}\n`);
+  app.listen(env.PORT, () => {
+    process.stdout.write(`Backend running on port ${env.PORT}\n`);
   });
 };
 

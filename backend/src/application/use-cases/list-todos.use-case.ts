@@ -1,7 +1,7 @@
-import { TodoRepository } from "../../domain/repositories/todo-repository.interface";
-import { Result, err } from "../../shared/result";
-import { TodoResponseDto } from "../dtos/todo.dto";
-import { toTodoResponseDto } from "../dtos/todo.mapper";
+import { TodoRepository } from "@domain/repositories/todo-repository.interface";
+import { Result, err } from "@domain/commons/result";
+import { TodoResponseDto } from "@application/dtos/todo.dto";
+import { toTodoResponseDto } from "@application/dtos/todo.mapper";
 
 export class ListTodosUseCase {
   constructor(private readonly todoRepository: TodoRepository) {}
@@ -9,10 +9,10 @@ export class ListTodosUseCase {
   async execute(): Promise<Result<TodoResponseDto[], string>> {
     const result = await this.todoRepository.findAll();
 
-    if (!result.ok) {
+    if (!result.success) {
       return err(result.error);
     }
 
-    return { ok: true, value: result.value.map(toTodoResponseDto) };
+    return { success: true, data: result.data.map(toTodoResponseDto) };
   }
 }

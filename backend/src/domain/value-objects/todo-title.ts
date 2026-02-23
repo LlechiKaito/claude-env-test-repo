@@ -1,7 +1,6 @@
-import { Result, ok, err } from "../../shared/result";
-import { TODO_ERRORS } from "../../shared/errors/todo.errors";
-
-const MAX_LENGTH = 100;
+import { Result, success, err } from "@domain/commons/result";
+import { TODO_ERRORS } from "@domain/errors/todo.errors";
+import { MAX_TITLE_LENGTH } from "@constants/validation";
 
 export class TodoTitle {
   private constructor(private readonly value: string) {}
@@ -13,11 +12,11 @@ export class TodoTitle {
       return err(TODO_ERRORS.TITLE_EMPTY);
     }
 
-    if (trimmed.length > MAX_LENGTH) {
+    if (trimmed.length > MAX_TITLE_LENGTH) {
       return err(TODO_ERRORS.TITLE_TOO_LONG);
     }
 
-    return ok(new TodoTitle(trimmed));
+    return success(new TodoTitle(trimmed));
   }
 
   toString(): string {

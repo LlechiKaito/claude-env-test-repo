@@ -1,8 +1,8 @@
-import { Todo } from "../../domain/entities/todo";
-import { TodoRepository } from "../../domain/repositories/todo-repository.interface";
-import { Result, err } from "../../shared/result";
-import { TodoResponseDto } from "../dtos/todo.dto";
-import { toTodoResponseDto } from "../dtos/todo.mapper";
+import { Todo } from "@domain/entities/todo";
+import { TodoRepository } from "@domain/repositories/todo-repository.interface";
+import { Result, err } from "@domain/commons/result";
+import { TodoResponseDto } from "@application/dtos/todo.dto";
+import { toTodoResponseDto } from "@application/dtos/todo.mapper";
 
 export class CreateTodoUseCase {
   constructor(private readonly todoRepository: TodoRepository) {}
@@ -10,16 +10,16 @@ export class CreateTodoUseCase {
   async execute(title: string): Promise<Result<TodoResponseDto, string>> {
     const todoResult = Todo.create(title);
 
-    if (!todoResult.ok) {
+    if (!todoResult.success) {
       return err(todoResult.error);
     }
 
-    const saveResult = await this.todoRepository.save(todoResult.value);
+    const saveResult = await this.todoRepository.save(todoResult.data);
 
-    if (!saveResult.ok) {
+    if (!saveResult.success) {
       return err(saveResult.error);
     }
 
-    return { ok: true, value: toTodoResponseDto(saveResult.value) };
+    return { success: true, data: toTodoResponseDto(saveResult.data) };
   }
 }

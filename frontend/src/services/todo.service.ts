@@ -2,7 +2,7 @@ import { Todo } from "../types/todo";
 
 const API_BASE = "/api/todos";
 
-export const todoApi = {
+export const todoService = {
   async list(): Promise<Todo[]> {
     const res = await fetch(API_BASE);
     if (!res.ok) throw new Error("Failed to fetch todos");
