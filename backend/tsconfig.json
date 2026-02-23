@@ -19,8 +19,9 @@
       "@application/*": ["application/*"],
       "@infrastructure/*": ["infrastructure/*"],
       "@presentation/*": ["presentation/*"],
-      "@shared/*": ["shared/*"],
-      "@di/*": ["di/*"]
+      "@container/*": ["container/*"],
+      "@config/*": ["config/*"],
+      "@constants/*": ["constants/*"]
     }
   },
   "include": ["src/**/*"],

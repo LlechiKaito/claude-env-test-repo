@@ -1,11 +1,12 @@
 import { Router } from "express";
-import { TodoController } from "../controllers/todo.controller";
+
+import { TodoController } from "@presentation/controllers/todo.controller";
 import {
   createTodoUseCase,
   listTodosUseCase,
   toggleTodoUseCase,
   deleteTodoUseCase,
-} from "../../di/container";
+} from "@container/container";
 
 const controller = new TodoController(
   createTodoUseCase,

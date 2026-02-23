@@ -1,8 +1,8 @@
 import express from "express";
 import cors from "cors";
 
-import { todoRouter } from "./presentation/routes/todo.routes";
-import { errorHandler } from "./presentation/middleware/error-handler";
+import { todoRouter } from "@presentation/routes/todo.routes";
+import { errorHandler } from "@presentation/middleware/error-handler";
 
 export const createApp = (): express.Application => {
   const app = express();

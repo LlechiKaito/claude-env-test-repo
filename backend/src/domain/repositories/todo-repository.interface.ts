@@ -1,5 +1,5 @@
-import { Todo } from "../entities/todo";
-import { Result } from "../../shared/result";
+import { Todo } from "@domain/entities/todo";
+import { Result } from "@domain/commons/result";
 
 export interface TodoRepository {
   save(todo: Todo): Promise<Result<Todo, string>>;

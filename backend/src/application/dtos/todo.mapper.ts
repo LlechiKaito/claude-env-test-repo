@@ -1,4 +1,4 @@
-import { Todo } from "../../domain/entities/todo";
+import { Todo } from "@domain/entities/todo";
 import { TodoResponseDto } from "./todo.dto";
 
 export const toTodoResponseDto = (todo: Todo): TodoResponseDto => ({

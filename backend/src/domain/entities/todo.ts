@@ -1,7 +1,6 @@
-import { TodoId } from "../value-objects/todo-id";
-import { TodoTitle } from "../value-objects/todo-title";
-import { Result, ok, err } from "../../shared/result";
-import { TODO_ERRORS } from "../../shared/errors/todo.errors";
+import { TodoId } from "@domain/value-objects/todo-id";
+import { TodoTitle } from "@domain/value-objects/todo-title";
+import { Result, success, err } from "@domain/commons/result";
 
 export interface TodoProps {
   id: TodoId;
@@ -26,14 +25,14 @@ export class Todo {
   static create(titleStr: string): Result<Todo, string> {
     const titleResult = TodoTitle.create(titleStr);
 
-    if (!titleResult.ok) {
+    if (!titleResult.success) {
       return err(titleResult.error);
     }
 
-    return ok(
+    return success(
       new Todo({
         id: TodoId.create(),
-        title: titleResult.value,
+        title: titleResult.data,
         completed: false,
         createdAt: new Date(),
       }),
@@ -48,14 +47,14 @@ export class Todo {
   }): Result<Todo, string> {
     const titleResult = TodoTitle.create(props.title);
 
-    if (!titleResult.ok) {
+    if (!titleResult.success) {
       return err(titleResult.error);
     }
 
-    return ok(
+    return success(
       new Todo({
         id: TodoId.fromString(props.id),
-        title: titleResult.value,
+        title: titleResult.data,
         completed: props.completed,
         createdAt: props.createdAt,
       }),

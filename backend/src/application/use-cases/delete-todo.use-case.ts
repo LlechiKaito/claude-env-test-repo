@@ -1,5 +1,5 @@
-import { TodoRepository } from "../../domain/repositories/todo-repository.interface";
-import { Result, err } from "../../shared/result";
+import { TodoRepository } from "@domain/repositories/todo-repository.interface";
+import { Result, err } from "@domain/commons/result";
 
 export class DeleteTodoUseCase {
   constructor(private readonly todoRepository: TodoRepository) {}
@@ -7,7 +7,7 @@ export class DeleteTodoUseCase {
   async execute(id: string): Promise<Result<void, string>> {
     const findResult = await this.todoRepository.findById(id);
 
-    if (!findResult.ok) {
+    if (!findResult.success) {
       return err(findResult.error);
     }
 
