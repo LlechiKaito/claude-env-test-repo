@@ -1,5 +1,5 @@
-import { Todo } from "../types/todo";
-import { TodoItem } from "./todo-item";
+import { Todo } from "@/types/todo";
+import { TodoItem } from "@/components/todo-item";
 
 interface TodoListProps {
   todos: Todo[];
@@ -9,11 +9,15 @@ interface TodoListProps {
 
 export const TodoList = ({ todos, onToggle, onRemove }: TodoListProps) => {
   if (todos.length === 0) {
-    return <p className="empty-message" data-testid="empty-message">No todos yet. Add one above!</p>;
+    return (
+      <p className="text-center py-5 text-gray-500" data-testid="empty-message">
+        No todos yet. Add one above!
+      </p>
+    );
   }
 
   return (
-    <ul className="todo-list" data-testid="todo-list">
+    <ul className="list-none" data-testid="todo-list">
       {todos.map((todo) => (
         <TodoItem
           key={todo.id}

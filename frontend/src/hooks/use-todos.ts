@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 
-import { Todo } from "../types/todo";
-import { todoService } from "../services/todo.service";
+import { Todo } from "@/types/todo";
+import { todoService } from "@/services/todo.service";
+import { ERROR_MESSAGES } from "@/constants/errors";
 
 interface UseTodosReturn {
   todos: Todo[];
@@ -21,10 +22,10 @@ export const useTodos = (): UseTodosReturn => {
     try {
       setLoading(true);
       setError(null);
-      const data = await todoService.list();
-      setTodos(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error");
+      const res = await todoService.list();
+      setTodos(res.data);
+    } catch {
+      setError(ERROR_MESSAGES.FETCH_TODOS_FAILED);
     } finally {
       setLoading(false);
     }
@@ -35,14 +36,14 @@ export const useTodos = (): UseTodosReturn => {
   }, [fetchTodos]);
 
   const addTodo = async (title: string): Promise<void> => {
-    const created = await todoService.create(title);
-    setTodos((prev) => [created, ...prev]);
+    const res = await todoService.create({ title });
+    setTodos((prev) => [res.data, ...prev]);
   };
 
   const toggleTodo = async (id: string): Promise<void> => {
-    const updated = await todoService.toggle(id);
+    const res = await todoService.toggle(id);
     setTodos((prev) =>
-      prev.map((todo) => (todo.id === id ? updated : todo)),
+      prev.map((todo) => (todo.id === id ? res.data : todo)),
     );
   };
 

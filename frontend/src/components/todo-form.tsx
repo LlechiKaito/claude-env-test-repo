@@ -1,5 +1,7 @@
 import { useState, FormEvent } from "react";
 
+import { ERROR_MESSAGES } from "@/constants/errors";
+
 interface TodoFormProps {
   onAdd: (title: string) => Promise<void>;
 }
@@ -19,15 +21,15 @@ export const TodoForm = ({ onAdd }: TodoFormProps) => {
       setError(null);
       await onAdd(title.trim());
       setTitle("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add todo");
+    } catch {
+      setError(ERROR_MESSAGES.ADD_TODO_FAILED);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="todo-form">
+    <form onSubmit={handleSubmit} className="flex gap-2 mb-6">
       <input
         type="text"
         value={title}
@@ -35,11 +37,17 @@ export const TodoForm = ({ onAdd }: TodoFormProps) => {
         placeholder="What needs to be done?"
         disabled={submitting}
         data-testid="todo-input"
+        className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg text-base outline-none transition-colors focus:border-blue-500"
       />
-      <button type="submit" disabled={submitting || !title.trim()} data-testid="todo-submit">
+      <button
+        type="submit"
+        disabled={submitting || !title.trim()}
+        data-testid="todo-submit"
+        className="px-6 py-3 bg-blue-500 text-white rounded-lg text-base cursor-pointer transition-colors hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
         Add
       </button>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="text-red-500">{error}</p>}
     </form>
   );
 };
